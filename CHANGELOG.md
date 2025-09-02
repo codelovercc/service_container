@@ -1,3 +1,8 @@
+## 1.1.1
+
+- Clarify the meaning of the 'printDebugLogs' parameter, when 'false' does not print logs for the
+  current ServiceProvider and its sub scoped ServiceProviders.
+
 ## 1.1.0
 
 Breaking changes:
