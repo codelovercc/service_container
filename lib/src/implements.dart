@@ -10,19 +10,24 @@ class _ServiceProviderScope implements IServiceScope, IServiceProvider {
   /// Contains the descriptors that created instances from this scope.
   List<ServiceDescriptor>? _services;
 
-  static final Logger? _logger = ServiceContainerLogging._logger;
+  final bool _printDebugLogs;
+
+  Logger? get _logger => _printDebugLogs ? ServiceContainerLogging._logger : null;
 
   _ServiceProviderScope({required _ServiceProviderScope root})
       : assert(root._isRoot, "Argument root is not a root scope."),
         _root = root,
-        _isRoot = false {
+        _isRoot = false,
+        _printDebugLogs = root._printDebugLogs {
     assert(() {
       _logger?.info("Service scope $hashCode constructing, root: $_isRoot");
       return true;
     }());
   }
 
-  _ServiceProviderScope._root({bool printDebugLogs = false}) : _isRoot = true {
+  _ServiceProviderScope._root({bool printDebugLogs = false})
+      : _isRoot = true,
+        _printDebugLogs = printDebugLogs {
     _root = this;
     assert(() {
       if (printDebugLogs) {
@@ -165,7 +170,8 @@ final class ServiceProvider implements IServiceProvider, IDisposable, IAsyncDisp
 
   /// Root service provider
   ///
-  /// - [printDebugLogs] When `ture` print debug logs in debug-mode.
+  /// - [printDebugLogs] When `ture` print debug logs for service providers in debug-mode.
+  /// When `false` will not print any logs include its sub scoped service provider.
   /// if you only want to enable service container debug logging please call [ServiceContainerLogging.enableDebugLogging]
   /// before service container is created and set this argument to `false`.
   /// To prevent duplicate log outputs, see [ServiceContainerLogging]
