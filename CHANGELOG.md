@@ -1,3 +1,8 @@
+## 1.1.2
+
+- Ensure that transient services in the collection of service instances returned by the iteration
+  are not created multiple times in multiple iterations.
+
 ## 1.1.1
 
 - Clarify the meaning of the 'printDebugLogs' parameter, when 'false' does not print logs for the
