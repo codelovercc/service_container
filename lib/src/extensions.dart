@@ -5,10 +5,9 @@ extension ServiceProviderExtensions on IServiceProvider {
   /// Get a service iterable by [descriptors]
   ///
   /// Returns an iterable of the service instances.
-  Iterable<Object> getServices(Iterable<ServiceDescriptor> descriptors) sync* {
-    for (final d in descriptors) {
-      yield (getService(d) as Object);
-    }
+  Iterable<Object> getServices(Iterable<ServiceDescriptor> descriptors) {
+    // Ensure that transient services in the collection of service instances returned by the iteration are not created multiple times in multiple iterations.
+    return descriptors.map((d) => getService(d)).cast<Object>().toList(growable: false);
   }
 
   /// Get a service iterable by [descriptors]
@@ -17,9 +16,8 @@ extension ServiceProviderExtensions on IServiceProvider {
   /// - [descriptors] The service descriptors
   ///
   /// Returns an iterable of the service instances of type [T].
-  Iterable<T> getServicesOfType<T>(Iterable<ServiceDescriptor<T>> descriptors) sync* {
-    for (final d in descriptors) {
-      yield getService(d);
-    }
+  Iterable<T> getServicesOfType<T>(Iterable<ServiceDescriptor<T>> descriptors) {
+    // Ensure that transient services in the collection of service instances returned by the iteration are not created multiple times in multiple iterations.
+    return descriptors.map((d) => getService(d)).toList(growable: false);
   }
 }
