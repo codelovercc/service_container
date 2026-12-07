@@ -1,3 +1,11 @@
+## 1.1.3
+
+- Add extension methods ( `getTransientsDisposable` and `getTransientsDisposableOfType` ) that
+  return an object for disposing of transient services in the collection when retrieving a service
+  collection. If the retrieved service collection contains disposable transient services, these
+  extension methods can simplify the manual disposal of transient services, while services with
+  other lifetimes remain managed and disposed of by the container.
+
 ## 1.1.2
 
 - Ensure that transient services in the collection of service instances returned by the iteration
