@@ -18,6 +18,6 @@ extension ServiceProviderExtensions on IServiceProvider {
   /// Returns an iterable of the service instances of type [T].
   Iterable<T> getServicesOfType<T>(Iterable<ServiceDescriptor<T>> descriptors) {
     // Ensure that transient services in the collection of service instances returned by the iteration are not created multiple times in multiple iterations.
-    return descriptors.map((d) => getService(d)).toList(growable: false);
+    return descriptors.map<T>((d) => getService(d)).toList(growable: false);
   }
 }
