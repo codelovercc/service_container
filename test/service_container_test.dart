@@ -59,7 +59,9 @@ void main() {
       final set = list.toSet();
       expect(set.length, equals(list.length));
       for (final s in set) {
-        s.dispose();
+        if (s is IDisposable) {
+          (s as IDisposable).dispose();
+        }
       }
       scope1.dispose();
       scope.dispose();
@@ -168,6 +170,36 @@ void main() {
       expect(s1.getMessage(), equals(s1.toString()));
       scope1.dispose();
       expect(s, isNot(same(s1)));
+    });
+    test("Transient services disposer should work", () async {
+      final services = <ServiceDescriptor>[
+        TransientDescriptor<MyTransientService>((p) => MyTransientService()),
+        TransientDescriptor<MyTransientService>((p) => MyTransientService()),
+        SingletonDescriptor<MySingletonService1>((p) => MySingletonService1()),
+        ScopedDescriptor<MyScopedService>((p) => MyScopedService()),
+      ];
+      final scope = provider.createScope();
+      var (d, instances) = scope.provider.getTransientsDisposable(services);
+      d.dispose();
+      expect(instances, isNotEmpty);
+      expect(
+          (instances.elementAt(0) as MyTransientService).disposed &&
+              (instances.elementAt(1) as MyTransientService).disposed,
+          isTrue);
+      expect((instances.singleWhere((e) => e is MySingletonService1) as MySingletonService1).disposed, isFalse);
+      expect((instances.singleWhere((e) => e is MyScopedService) as MyScopedService).disposed, isFalse);
+
+      final servicesTyped = <ServiceDescriptor<IMyTransientService>>[
+        TransientDescriptor<MyTransientService>((p) => MyTransientService()),
+        TransientDescriptor<MyTransientService>((p) => MyTransientService()),
+        TransientDescriptor<MyTransientService1>((p) => MyTransientService1()),
+        TransientDescriptor<MyTransientService1>((p) => MyTransientService1()),
+      ];
+      final (d1, instancesTyped) = scope.provider.getTransientsDisposableOfType<IMyTransientService>(servicesTyped);
+      await d1.disposeAsync();
+      expect(instancesTyped, isNotEmpty);
+      expect(instancesTyped.every((e) => e is! MyTransientService || e.disposed), isTrue);
+      scope.dispose();
     });
   });
 }
@@ -300,9 +332,13 @@ class MyScopedService implements IMyScopedService {
     print("MyScopedService $hashCode constructing");
   }
 
+  bool _disposed = false;
+
+  bool get disposed => _disposed;
   @override
   Future<void> disposeAsync() {
     print("MyScopedService $hashCode disposing asynchronous");
+    _disposed = true;
     return Future<void>.value();
   }
 }
@@ -319,16 +355,26 @@ class MyScopedService1 implements IMyScopedService {
   }
 }
 
-abstract interface class IMyTransientService implements IDisposable {}
+abstract interface class IMyTransientService {}
 
-class MyTransientService implements IMyTransientService {
+class MyTransientService implements IMyTransientService, IDisposable {
+  bool _disposed = false;
+
+  bool get disposed => _disposed;
   MyTransientService() {
     print("MyTransientService $hashCode constructing");
   }
 
   @override
   void dispose() {
+    _disposed = true;
     print("MyTransientService $hashCode disposing");
+  }
+}
+
+class MyTransientService1 implements IMyTransientService {
+  MyTransientService1() {
+    print("MyTransientService1 $hashCode constructing");
   }
 }
 
